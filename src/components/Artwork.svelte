@@ -46,7 +46,7 @@
       <div class="corner br"></div>
       <div class="ink">
         {#if !compact}<span class="artist">{work.artistZh} <span class="en">{work.artistEn}</span></span>{/if}
-        <span class="title brush">{work.titleZh}</span>
+        <span class="title brush" style="--n:{work.titleZh.length}">{work.titleZh}</span>
         {#if !compact}<span class="en sub">{work.titleEn}</span>
         <span class="year mono">{work.year}</span>{/if}
       </div>
@@ -135,7 +135,7 @@
     max-width: 100%;
   }
   .title {
-    font-size: clamp(20px, 13cqmin, 120px);
+    font-size: max(18px, min(13cqmin, calc(84cqw / var(--n, 6)), 120px));
     line-height: 1.12;
     color: rgba(245, 241, 232, 0.86);
     letter-spacing: 0.08em;
@@ -193,7 +193,8 @@
     padding: 5cqmin;
   }
   .compact .title {
-    font-size: clamp(16px, 13cqmin, 84px);
+    font-size: min(13cqmin, calc(76cqw / var(--n, 6)), 84px);
+    white-space: nowrap;
     color: rgba(245, 241, 232, 0.5);
   }
   .compact .ink {

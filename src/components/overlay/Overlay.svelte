@@ -19,7 +19,7 @@
   preserveAspectRatio="none"
   role="img"
   aria-label={title}
-  style="--u:{u}"
+  style="--u:calc({u} / var(--cam, 1))"
 >
   {#if title}<title>{title}</title>{/if}
   {#if desc}<desc>{desc}</desc>{/if}
@@ -121,11 +121,11 @@
     stroke: currentColor;
   }
   .ov :global(.prim.k-spiral .line) {
-    stroke-width: calc(var(--ov-weight-n, 1.25) * 1.5 * var(--u));
+    stroke-width: calc(var(--ov-weight-n, 1.25) * 1.35 * var(--u));
   }
   .ov :global(.prim.k-spiral .halo) {
-    stroke-width: calc(var(--ov-weight-n, 1.25) * 7 * var(--u));
-    opacity: 0.2;
+    stroke-width: calc(var(--ov-weight-n, 1.25) * 4.5 * var(--u));
+    opacity: 0.22;
   }
   .ov :global(.prim.faint) {
     color: var(--ov-paper);
@@ -148,6 +148,7 @@
   }
   .lbl {
     position: absolute;
+    scale: calc(1 / var(--cam, 1));
     transform: translate(-50%, -100%);
     display: flex;
     flex-direction: column;

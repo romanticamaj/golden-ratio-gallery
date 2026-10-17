@@ -357,7 +357,7 @@
         <header class="mhead">
           <div class="titles">
             <h1><span class="zh">{work.titleZh}</span></h1>
-            <p class="sub"><span class="en">{work.titleEn}</span> · {work.artistZh} · <span class="mono">{work.year}</span></p>
+            <p class="sub"><span class="en">{work.titleEn}</span> · {work.artistZh}{#if work.year !== "—"} · <span class="mono">{work.year}</span>{/if}</p>
           </div>
         </header>
       {/if}
@@ -423,7 +423,7 @@
           <p class="eyebrow">{CATEGORY_LABEL[work.category].zh} {CATEGORY_LABEL[work.category].en} · {work.region === "taiwan" ? "台灣 Taiwan" : "世界 World"}</p>
           <h1>{work.titleZh}</h1>
           <p class="en ttl-en">{work.titleEn}</p>
-          <p class="artist">{work.artistZh} <span class="en">{work.artistEn}</span> · <span class="mono">{work.year}</span></p>
+          <p class="artist">{work.artistZh} <span class="en">{work.artistEn}</span>{#if work.year !== "—"} · <span class="mono">{work.year}</span>{/if}</p>
           <ConfidenceBadge value={work.confidence} />
         </header>
       {/if}

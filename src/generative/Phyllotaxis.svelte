@@ -140,7 +140,9 @@
   .presets .chip { min-height: 30px; padding: 0 10px; font-size: 12px; background: rgba(16, 14, 12, 0.75); }
   @media (max-width: 719px) {
     .big { font-size: 16px; }
-    .legend { font-size: 10.5px; right: 10px; top: 10px; }
+    .legend { font-size: 10px; right: 10px; top: 10px; }
+    .legend em { display: none; }
+    .small { display: none; }
     .readout { left: 10px; top: 10px; }
     .ctrl { left: 8px; right: 8px; bottom: 6px; gap: 4px; }
     .presets .chip { min-height: 26px; font-size: 10.5px; padding: 0 8px; }

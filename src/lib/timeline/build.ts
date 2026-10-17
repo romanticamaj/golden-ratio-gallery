@@ -65,7 +65,9 @@ export function buildDissection(opts: BuildOptions): Built {
   const labels: string[] = [];
   const cam = { s: 1, tx: 0, ty: 0 };
   const applyCam = () => {
-    if (camera) camera.style.transform = `translate(${cam.tx}%, ${cam.ty}%) scale(${cam.s})`;
+    if (!camera) return;
+    camera.style.transform = `translate(${cam.tx}%, ${cam.ty}%) scale(${cam.s})`;
+    camera.style.setProperty("--cam", String(cam.s)); // strokes + labels counter-scale
   };
   applyCam();
   const pState = params ? { ...params.initial } : null;

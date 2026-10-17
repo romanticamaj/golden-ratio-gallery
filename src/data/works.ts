@@ -98,8 +98,9 @@ const fibonacci: Work = {
   category: "generative", region: "world",
   generative: { kind: "fibonacci", params: { terms: [1, 1, 2, 3, 5, 8, 13, 21, 34], showRatios: true, animateArcs: true } },
   overlays: [
-    { id: "squares", type: "goldenRect", x: 0.05, y: 0.1, w: 0.9, h: 0.9 * (1 / PHI) * (16 / 9), rotation: 0, subdivisions: 8 },
-    { id: "spiral", type: "spiral", x: 0.05, y: 0.1, w: 0.9, h: 0.9 * (1 / PHI) * (16 / 9), rotation: 0, eye: { x: 0.05 + 0.7236 * 0.9, y: 0.1 + 0.7236 * 0.9 * (1 / PHI) * (16 / 9) } },
+    // fitted inside the 16:9 canvas (w 0.84 → h ≈ 0.923)
+    { id: "squares", type: "goldenRect", x: 0.08, y: 0.038, w: 0.84, h: 0.84 * (1 / PHI) * (16 / 9), rotation: 0, subdivisions: 8 },
+    { id: "spiral", type: "spiral", x: 0.08, y: 0.038, w: 0.84, h: 0.84 * (1 / PHI) * (16 / 9), rotation: 0, eye: { x: 0.08 + 0.7236 * 0.84, y: 0.038 + 0.7236 * 0.84 * (1 / PHI) * (16 / 9) } },
   ],
   focalPoints: [],
   steps: [
@@ -852,7 +853,7 @@ const parthenon: Work = {
   },
   tags: ["古希臘", "architecture", "contested", "debunked"],
   sources: ["Markowsky (1992)", "Livio (2002), ch. 4", "Barr, M. (c. 1909) — naming of Φ, via Cook, T. A. (1914) The Curves of Life"],
-  verify: ["Double-check façade dimensions (stylobate 30.88 m; apex height) against an authoritative survey before showing numbers", "Overlay h formulas assume a 16:9 drawing canvas"],
+  verify: ["Double-check façade dimensions (stylobate 30.88 m; apex height) against an authoritative survey before showing numbers", "Overlay h formulas assume a 16:9 drawing canvas", "columnHeight + entablature (13.73 m) already reaches the 13.7 m 'apex' — the schematic squeezes columns/entablature to fit a pediment under 13.7 m; confirm whether 13.7 m is the apex or the top of the entablature"],
 };
 
 const sunflower: Work = {

@@ -359,6 +359,7 @@
   <div class="grid">
     <div
       class="area"
+      style={bitmap && boxW < 860 ? `height:${Math.round(Math.min(boxW / A + 76, 760))}px` : undefined}
       class:dropping
       ondragover={(e) => { e.preventDefault(); dropping = true; }}
       ondragleave={() => (dropping = false)}

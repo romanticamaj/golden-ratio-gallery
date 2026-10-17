@@ -341,6 +341,10 @@
   .sec-l.narrow b {
     color: #f3b394;
   }
+  .phi-l {
+    transform: translate(10px, 0);
+    align-items: flex-start;
+  }
   .phi-l b {
     color: var(--gold-bright);
     font-family: var(--font-mono);

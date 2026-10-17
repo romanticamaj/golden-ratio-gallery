@@ -11,8 +11,12 @@
     const s = W / P.stylobateWidth; // units per metre
     const base = 0.95;
     const sty = base - P.stepsHeight * s;
-    const colTop = sty - P.columnHeight * s;
-    const entTop = colTop - P.entablature * s;
+    // the pediment (≈13° pitch) must fit under the authored apex height; if column +
+    // entablature already reach it, squeeze them proportionally (schematic only)
+    const pedH = (P.stylobateWidth / 2) * Math.tan((13 * Math.PI) / 180);
+    const k = Math.min(1, (P.apexAboveStylobate - pedH) / (P.columnHeight + P.entablature));
+    const colTop = sty - P.columnHeight * k * s;
+    const entTop = colTop - P.entablature * k * s;
     const apex = sty - P.apexAboveStylobate * s;
     const steps: string[] = [];
     for (let i = 0; i <= P.steps; i++) {
@@ -62,7 +66,7 @@
     </g>
   </svg>
   <div class="labels" aria-hidden="true">
-    <span data-ov="temple" class="l" style="left:50%;top:97.5%">東立面示意 · 台基寬 {P.stylobateWidth} m · <i>schematic east façade</i></span>
+    <span data-ov="temple" class="l" style="left:50%;top:4%">東立面示意 · 台基寬 {P.stylobateWidth} m · <i>schematic east façade</i></span>
     <span data-ov="refine" class="l warm" style="left:50%;top:{(geo.sty - 0.09) * 100}%">台基微微隆起、柱子內傾（誇大示意）<i>curved stylobate, inward-leaning columns — exaggerated</i></span>
   </div>
 </div>
