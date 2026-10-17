@@ -1,0 +1,66 @@
+:root {
+  /* night washi */
+  --ink-950: #0b0908;
+  --bg: #100e0c;
+  --surface: #171411;
+  --surface-2: #1f1b17;
+  --surface-3: #2a251f;
+  --line: rgba(245, 241, 232, 0.1);
+  --line-2: rgba(245, 241, 232, 0.18);
+  --text: #f5f1e8;
+  --text-2: #d8d1c0;
+  --muted: #a59c84;
+  --dim: #8a826d;
+  --accent: #b1502f; /* terracotta (strokes / large text only) */
+  --accent-lift: #e0845b;
+  --gold: #d9b45a;
+  --gold-bright: #f0d48a;
+  --cool: #9fb2c4; /* the thirds grid: cool, to contrast with φ gold */
+
+  /* overlay defaults (changeable from the layers panel) */
+  --ov-accent: var(--gold);
+  --ov-warm: var(--accent-lift);
+  --ov-paper: rgba(245, 241, 232, 0.55);
+  --ov-weight: 1.25px;
+  --ov-opacity: 1;
+
+  --font-display: "Golden Brush", "Noto Serif TC Variable", "Noto Serif TC", serif;
+  --font-serif: "Noto Serif TC Variable", "Noto Serif TC", "Songti TC", serif;
+  --font-sans: "Noto Sans TC Variable", "Noto Sans TC", "PingFang TC", system-ui, sans-serif;
+  --font-latin: "Cormorant Garamond Variable", "Cormorant Garamond", "Noto Serif TC Variable", Georgia, serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  /* Fibonacci durations */
+  --dur-1: 89ms;
+  --dur-2: 144ms;
+  --dur-3: 233ms;
+  --dur-4: 377ms;
+  --dur-5: 610ms;
+  --dur-6: 987ms;
+  --dur-7: 1597ms;
+  --ease-phi-out: cubic-bezier(0.236, 0.618, 0.382, 1);
+  --ease-phi-inout: cubic-bezier(0.618, 0, 0.382, 1);
+
+  /* φ spacing scale (rem): 0.382 0.618 1 1.618 2.618 4.236 6.854 */
+  --s-1: 0.382rem;
+  --s-2: 0.618rem;
+  --s-3: 1rem;
+  --s-4: 1.618rem;
+  --s-5: 2.618rem;
+  --s-6: 4.236rem;
+  --s-7: 6.854rem;
+
+  --nav-h: 64px;
+  --gutter: clamp(16px, 4vw, 56px);
+  --radius: 2px;
+
+  /* paper grain (static SVG noise) */
+  --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 .95  0 0 0 0 .88  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  --fibre: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='600'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='.012 .09' numOctaves='3' seed='7'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 .93  0 0 0 0 .82  0 0 0 .5 0'/></filter><rect width='100%' height='100%' filter='url(%23f)'/></svg>");
+}
+
+@media (max-width: 719px) {
+  :root {
+    --nav-h: 56px;
+  }
+}
