@@ -822,8 +822,10 @@ const parthenon: Work = {
     },
   },
   overlays: [
-    { id: "popular", type: "goldenRect", x: 0.05, y: 0.22, w: 0.9, h: 0.9 * (16 / 9) / PHI, rotation: 0, subdivisions: 3 },
-    { id: "honest", type: "rect", x: 0.05, y: 0.30, w: 0.9, h: 0.9 * (16 / 9) * (13.7 / 30.88), labelZh: "實際外框（到山牆頂）", labelEn: "actual bounding box (to apex)" },
+    // Fitted to the schematic drawing (src/generative/Parthenon.svelte): façade 0.8 of the canvas wide,
+    // steps bottom at y = 0.95, stylobate top at 0.876. The popular rect includes the steps.
+    { id: "popular", type: "goldenRect", x: 0.1, y: 0.95 - 0.8 * (16 / 9) / PHI, w: 0.8, h: 0.8 * (16 / 9) / PHI, rotation: 0, subdivisions: 3 },
+    { id: "honest", type: "rect", x: 0.1, y: 0.876 - 0.8 * (16 / 9) * (13.7 / 30.88), w: 0.8, h: 0.8 * (16 / 9) * (13.7 / 30.88), labelZh: "實際外框（台基到山牆頂）", labelEn: "actual bounding box (stylobate to apex)" },
   ],
   focalPoints: [],
   steps: [

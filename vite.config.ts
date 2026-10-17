@@ -55,8 +55,4 @@ export default defineConfig({
     assetsInlineLimit: 0,
     chunkSizeWarningLimit: 400,
   },
-  test: {
-    include: ["tests/unit/**/*.test.ts"],
-    environment: "node",
-  },
 });

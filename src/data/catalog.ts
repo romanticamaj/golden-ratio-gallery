@@ -5,7 +5,7 @@
  * Pure data — imported by both the app and vite.config.ts (per-route HTML).
  * `reserveWorks` and gated works are deliberately NOT exposed.
  */
-import { works as source, type Work as SourceWork, type Step as SourceStep, type Overlay } from "./works";
+import { works as source, type Work as SourceWork, type Step as SourceStep } from "./works";
 
 export type { Overlay, Category, MusicData } from "./works";
 
