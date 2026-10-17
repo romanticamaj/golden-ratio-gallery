@@ -390,6 +390,7 @@
     }
     .op-art {
       order: -1;
+      margin-bottom: 18px;
       height: auto;
       aspect-ratio: 34 / 24;
       width: 100%;

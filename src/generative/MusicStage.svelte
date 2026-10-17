@@ -170,7 +170,7 @@
     <span data-ov="band" class="lbl tick" style="left:{nx(X0)}%;top:{(YB + 0.06) * 100}%">1</span>
     <span data-ov="band" class="lbl tick" style="left:{nx(X1)}%;top:{(YB + 0.06) * 100}%">{total}</span>
     <span data-ov="band" class="lbl meta" style="left:{nx(X0)}%;top:3%">
-      {total} 小節 bars{m.meter ? ` · ${m.meter}` : ""}
+      {total} 小節 bars{#if m.meter}<span class="meter"> · {m.meter}</span>{/if}
     </span>
     {#each sections as s}
       <span
@@ -182,11 +182,11 @@
         <b>{s.labelZh}</b>{#if !s.narrow}<i>{s.labelEn}</i>{/if}
       </span>
     {/each}
-    <span data-ov="phi" class="lbl phi-l" style="left:{nx(xAt(INV_PHI))}%;top:4%">
+    <span data-ov="phi" class="lbl phi-l" style="left:{nx(xAt(INV_PHI))}%;top:9%">
       <b>φ · 0.618</b><i>bar {(total * INV_PHI).toFixed(1)}</i>
     </span>
     {#if isMozart}
-      <span data-ov="phi" class="lbl phi-l" style="left:{nx(xAt(INV_PHI2))}%;top:4%"><b>0.382</b><i>bar {(total * INV_PHI2).toFixed(1)}</i></span>
+      <span data-ov="phi" class="lbl phi-l" style="left:{nx(xAt(INV_PHI2))}%;top:9%"><b>0.382</b><i>bar {(total * INV_PHI2).toFixed(1)}</i></span>
     {/if}
     {#each m.markers as mk, i}
       <span
@@ -198,7 +198,7 @@
         <b>{mk.labelZh}</b>
       </span>
     {/each}
-    <span data-ov="curve" class="lbl meta warm" style="left:{nx(X0)}%;top:9%">力度 · 示意 <i>intensity, schematic</i></span>
+    <span data-ov="curve" class="lbl meta warm" style="left:{nx(X0)}%;top:14%">力度 · 示意 <i>intensity, schematic</i></span>
     <span data-ov="half" class="lbl tick cool" style="left:{nx(xAt(0.5))}%;top:9%">½</span>
     <span data-ov="thirds" class="lbl tick cool" style="left:{nx(xAt(1 / 3))}%;top:9%">⅓</span>
     <span data-ov="thirds" class="lbl tick cool" style="left:{nx(xAt(2 / 3))}%;top:9%">⅔</span>
@@ -365,7 +365,7 @@
   .synth {
     position: absolute;
     right: 12px;
-    bottom: 12px;
+    top: 10px;
     z-index: 3;
     min-height: 36px;
     padding: 0 14px;
@@ -384,8 +384,8 @@
   }
   .tag {
     position: absolute;
-    left: 12px;
-    bottom: 18px;
+    right: 14px;
+    top: 52px;
     font-size: 10.5px;
     color: var(--gold);
   }
@@ -394,7 +394,8 @@
     .lbl i { display: none; }
     .sec-l b { font-size: 9.5px; }
     .tick, .meta, .phi-l b, .mk b { font-size: 9.5px; }
-    .synth { right: 8px; bottom: 6px; min-height: 30px; font-size: 11px; padding: 0 10px; }
+    .synth { right: 6px; top: 6px; min-height: 28px; font-size: 10.5px; padding: 0 9px; }
+    .meter { display: none; }
     .synth .en { display: none; }
     .tag { display: none; }
   }

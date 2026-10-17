@@ -32,6 +32,11 @@ export const getLenis = () => lenis;
 
 /** Scroll to a y (or element) via Lenis when active, natively otherwise. */
 export function scrollToY(y: number, immediate = false) {
-  if (lenis) lenis.scrollTo(y, { immediate, duration: immediate ? 0 : 0.987, easing: (t) => 1 - Math.pow(1 - t, 3) });
-  else window.scrollTo({ top: y, behavior: immediate ? "instant" : "smooth" });
+  if (immediate) {
+    window.scrollTo({ top: y, behavior: "instant" });
+    lenis?.scrollTo(y, { immediate: true, force: true });
+    return;
+  }
+  if (lenis) lenis.scrollTo(y, { duration: 0.987, easing: (t) => 1 - Math.pow(1 - t, 3), force: true });
+  else window.scrollTo({ top: y, behavior: "smooth" });
 }

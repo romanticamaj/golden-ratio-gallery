@@ -183,7 +183,8 @@ p {
   max-width: 1440px;
   margin: 0 auto;
 }
-input[type="range"] {
+input[type="range"],
+input[type="checkbox"] {
   accent-color: var(--gold);
 }
 

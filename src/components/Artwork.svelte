@@ -45,10 +45,10 @@
       <div class="corner bl"></div>
       <div class="corner br"></div>
       <div class="ink">
-        <span class="artist">{work.artistZh} <span class="en">{work.artistEn}</span></span>
+        {#if !compact}<span class="artist">{work.artistZh} <span class="en">{work.artistEn}</span></span>{/if}
         <span class="title brush">{work.titleZh}</span>
-        <span class="en sub">{work.titleEn}</span>
-        <span class="year mono">{work.year}</span>
+        {#if !compact}<span class="en sub">{work.titleEn}</span>
+        <span class="year mono">{work.year}</span>{/if}
       </div>
       {#if !compact}
         <div class="foot">
@@ -193,7 +193,11 @@
     padding: 5cqmin;
   }
   .compact .title {
-    font-size: clamp(16px, 15cqmin, 90px);
+    font-size: clamp(16px, 13cqmin, 84px);
+    color: rgba(245, 241, 232, 0.5);
+  }
+  .compact .ink {
+    margin-bottom: 18cqmin;
   }
   @container (max-height: 260px) {
     .foot {

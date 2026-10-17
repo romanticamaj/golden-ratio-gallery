@@ -272,6 +272,8 @@
       if (scrollMode) {
         measure();
         if (startStep > 0) {
+          await new Promise((r) => requestAnimationFrame(r));
+          measure();
           scrollToY(yForStep(startStep), true);
           built.tl.time(built.labelTime(startStep));
           cur = startStep;

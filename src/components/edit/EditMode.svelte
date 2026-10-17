@@ -23,6 +23,8 @@
 
   const groups = $derived(buildGroups(overlays, focal, A));
   const selOv = $derived(overlays.find((o) => o.id === sel));
+  // the selected overlay's handles go last (on top) so it wins overlapping hits
+  const drawOrder = $derived([...overlays.filter((o) => o.id !== sel), ...overlays.filter((o) => o.id === sel)]);
 
   onMount(() => {
     try {
@@ -44,6 +46,12 @@
       }
     }, 300);
   });
+
+  /** render the side panel at <body> level (escapes the sticky stage's stacking context) */
+  function portal(node: HTMLElement) {
+    document.body.appendChild(node);
+    return { destroy: () => node.remove() };
+  }
 
   const r4 = (v: number) => Math.round(v * 10000) / 10000;
   const isRectish = (o: Overlay): o is Extract<Overlay, { type: "goldenRect" | "spiral" | "rect" }> => o.type === "goldenRect" || o.type === "spiral" || o.type === "rect";
@@ -243,7 +251,7 @@
   <OverlayView {groups} {A} heightPx={h} title="edit" />
 </div>
 <svg class="handles" width={w} height={h} onpointermove={move} onpointerup={end} onpointercancel={end} role="application" aria-label="校準模式 Calibration">
-  {#each overlays as o (o.id)}
+  {#each drawOrder as o (o.id)}
     {@const r = rectOf(o)}
     {#if r}
       <rect
@@ -281,7 +289,7 @@
   {/each}
 </svg>
 
-<aside class="panel" aria-label="校準面板 Calibration panel">
+<aside class="panel" use:portal aria-label="校準面板 Calibration panel">
   <p class="eyebrow">校準模式 Calibration · ?edit=1</p>
   {#if draft}
     <div class="banner">
