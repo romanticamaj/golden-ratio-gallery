@@ -9,6 +9,7 @@
   let { kinds, prefs = $bindable(), onclose }: Props = $props();
 
   const SWATCHES = [
+    { v: "", zh: "自動", en: "auto — follows the artwork's brightness" },
     { v: "#d9b45a", zh: "金", en: "gold" },
     { v: "#e0845b", zh: "赭", en: "terracotta" },
     { v: "#f5f1e8", zh: "紙", en: "washi" },
@@ -50,7 +51,7 @@
   <div class="opts">
     <span class="lab">顏色 <span class="en">Colour</span></span>
     {#each SWATCHES as s}
-      <button class="swatch" class:on={prefs.color === s.v} style="--c:{s.v}" onclick={() => (prefs.color = s.v)} aria-pressed={prefs.color === s.v} title="{s.zh} {s.en}">
+      <button class="swatch" class:auto={!s.v} class:on={prefs.color === s.v} style="--c:{s.v}" onclick={() => (prefs.color = s.v)} aria-pressed={prefs.color === s.v} title="{s.zh} {s.en}">
         <span class="visually-hidden">{s.zh} {s.en}</span>
       </button>
     {/each}
@@ -171,6 +172,9 @@
     border-radius: 50%;
     background: var(--c);
     box-shadow: 0 0 0 1px var(--line-2);
+  }
+  .swatch.auto {
+    background: linear-gradient(135deg, #d9b45a 50%, #1a1714 50%);
   }
   .swatch.on {
     box-shadow:

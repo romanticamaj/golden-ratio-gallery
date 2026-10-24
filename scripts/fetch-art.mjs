@@ -87,6 +87,21 @@ async function resolveCommons(fileUrl) {
   };
 }
 
+// Last resort when no file is pinned: search Commons' File: namespace for the artist + title and
+// take the first hit whose file name matches matchTitle (log it so works.ts can be pinned to it).
+async function searchCommons(w) {
+  const want = new RegExp(w.image.matchTitle, "i");
+  const surname = w.artistEn.split(/\s+/).pop();
+  const q = `${surname} ${w.image.matchTitle.split("|")[0]}`;
+  const api = `https://commons.wikimedia.org/w/api.php?action=query&format=json&list=search&srnamespace=6&srlimit=20&srsearch=${encodeURIComponent(q)}`;
+  const j = await (await get(api)).json();
+  const titles = (j.query?.search ?? []).map((r) => r.title).filter((t) => /\.(jpe?g|png|tiff?)$/i.test(t));
+  const pick = titles.find((t) => want.test(t) && t.includes(surname));
+  if (!pick) throw new Error(`no Commons file for "${q}" (saw: ${titles.slice(0, 5).join(" | ")})`);
+  console.warn(`  → Commons: ${pick} — pin it as fileUrl in works.ts`);
+  return resolveCommons("Special:FilePath/" + encodeURIComponent(pick.replace(/^File:/, "").replace(/ /g, "_")));
+}
+
 let ok = 0, skipped = 0, failed = 0;
 for (const w of works) {
   if (!w.image) continue;
@@ -97,6 +112,7 @@ for (const w of works) {
     let hit = null;
     if (/metmuseum\.org/.test(sourcePage)) hit = await resolveMet(sourcePage, w).catch((e) => (console.warn(`  Met API: ${e.message}`), null));
     if (!hit && fileUrl && /Special:FilePath/.test(fileUrl) && !/TODO/.test(fileUrl)) hit = await resolveCommons(fileUrl);
+    if (!hit && w.image.matchTitle) hit = await searchCommons(w).catch((e) => (console.warn(`  Commons search: ${e.message}`), null));
     if (!hit && fileUrl && /^https?:/.test(fileUrl) && !/TODO/.test(fileUrl)) hit = { url: fileUrl, meta: { source: "direct" } };
     const url = hit?.url;
     if (!url) {

@@ -114,6 +114,33 @@
       linear-gradient(165deg, #18140f, #0e0c0a);
   }
   /* layers panel overrides (beat the choreography) */
+  /* light artworks: ink-coloured frames/squares, deeper gold, light casing */
+  .stage.light-art {
+    --ov-paper: rgba(28, 22, 16, 0.78);
+    --ov-accent: #a8740f;
+    --ov-warm: #b0452a;
+    --ov-casing: rgba(255, 250, 240, 0.3);
+  }
+  .stage.light-art :global(.lbl.k-phi b),
+  .stage.light-art :global(.lbl.k-marks b) {
+    color: #7a5208;
+  }
+  .stage.light-art :global(.lbl.k-thirds b) {
+    color: #24506e;
+  }
+  .stage.light-art :global(.lbl.k-lines b),
+  .stage.light-art :global(.lbl.k-focal b) {
+    color: #9a3a1f;
+  }
+  .stage.light-art :global(.lbl i) {
+    color: rgba(28, 22, 16, 0.72);
+  }
+  .stage.light-art :global(.lbl) {
+    color: #1c1610;
+    text-shadow:
+      0 0 4px rgba(255, 250, 240, 0.85),
+      0 0 1px rgba(255, 250, 240, 0.9);
+  }
   .stage.bare :global(.ov),
   .stage.bare :global(.ov-labels) {
     opacity: 0 !important;

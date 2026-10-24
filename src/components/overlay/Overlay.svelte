@@ -77,15 +77,14 @@
     stroke-width: calc(var(--ov-weight-n, 1.25) * var(--u));
   }
   .ov :global(.halo) {
-    stroke-width: calc(var(--ov-weight-n, 1.25) * 5 * var(--u));
-    opacity: 0.16;
+    stroke-width: calc(var(--ov-weight-n, 1.25) * 3.2 * var(--u));
+    stroke: var(--ov-casing, rgba(12, 10, 8, 0.45)) !important;
+    opacity: 1 !important;
   }
   .ov :global(.dashed .line) {
     stroke-dasharray: calc(5 * var(--u)) calc(5 * var(--u));
   }
-  .ov :global(.dashed .halo) {
-    display: none;
-  }
+
   .ov :global(.faint .line) {
     opacity: 0.3;
   }
@@ -108,12 +107,7 @@
   .ov :global(.prim.k-frame .line) {
     opacity: 0.62;
   }
-  .ov :global(.prim.k-squares .halo),
-  .ov :global(.prim.k-frame .halo),
-  .ov :global(.prim.k-phi .halo),
-  .ov :global(.prim.k-lines .halo) {
-    opacity: 0.07;
-  }
+
   .ov :global(.k-spiral),
   .ov :global(.k-phi),
   .ov :global(.k-marks) {
@@ -124,8 +118,7 @@
     stroke-width: calc(var(--ov-weight-n, 1.25) * 1.35 * var(--u));
   }
   .ov :global(.prim.k-spiral .halo) {
-    stroke-width: calc(var(--ov-weight-n, 1.25) * 4.5 * var(--u));
-    opacity: 0.22;
+    stroke-width: calc(var(--ov-weight-n, 1.25) * 3.8 * var(--u));
   }
   .ov :global(.prim.faint) {
     color: var(--ov-paper);

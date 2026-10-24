@@ -342,7 +342,14 @@
     else if (fx < 0.382) prev();
   }
 
-  const cls = $derived(`${stageClasses(lp)}${bare ? " bare" : ""}${editing ? " edit" : ""}`);
+  // Light artworks (paper, sky, plaster) swap the overlay palette to ink so lines stay legible.
+  const lightArt = (() => {
+    const hex = work ? imageOf(work.id)?.dominant : undefined;
+    if (!hex || !/^#[0-9a-f]{6}$/i.test(hex)) return false;
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.6;
+  })();
+  const cls = $derived(`${stageClasses(lp)}${bare ? " bare" : ""}${editing ? " edit" : ""}${lightArt ? " light-art" : ""}`);
   const vars = $derived(stageVars(lp));
   const credit = work?.image?.credit;
   const licence = work?.image?.license;
