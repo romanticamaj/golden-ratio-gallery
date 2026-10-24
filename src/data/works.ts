@@ -68,6 +68,8 @@ export interface Work {
     credit: string;
     width: number; height: number;      // intrinsic aspect (px if known, else physical cm)
     aspectNote?: string;
+    /** Regex the source's reported title must match; on a Met mismatch fetch-art searches the Met by it. */
+    matchTitle?: string;
   };
   generative?: { kind: "fibonacci" | "phyllotaxis" | "pineapple" | "nautilus" | "parthenon" | "timeline"; params: Record<string, unknown> };
   overlays: Overlay[];
@@ -444,6 +446,7 @@ const greatWave: Work = {
   category: "painting", region: "world",
   image: {
     sourcePage: "https://www.metmuseum.org/art/collection/search/45434",
+    matchTitle: "Great Wave|Wave off Kanagawa",
     fileUrl: FP + "Tsunami_by_hokusai_19th_century.jpg",
     license: "Public domain; Met impression released CC0 (Open Access)",
     credit: "Katsushika Hokusai, Under the Wave off Kanagawa, c. 1830–32. The Metropolitan Museum of Art, H. O. Havemeyer Collection (CC0).",
@@ -762,6 +765,7 @@ const seurat: Work = {
   category: "painting", region: "world",
   image: {
     sourcePage: "https://www.metmuseum.org/art/collection/search/437658",
+    matchTitle: "Circus Sideshow|Parade de cirque",
     fileUrl: FP + "TODO_VERIFY_Georges_Seurat_-_Circus_Sideshow_(Parade_de_cirque).jpg",
     license: "Public domain; Met Open Access CC0",
     credit: "Georges Seurat, Circus Sideshow (Parade de cirque), 1887–88. The Metropolitan Museum of Art, Bequest of Stephen C. Clark, 1960 (CC0).",

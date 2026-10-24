@@ -38,13 +38,26 @@ async function get(url) {
 const sourcesPath = join(outDir, "_sources.json");
 const sources = existsSync(sourcesPath) ? JSON.parse(readFileSync(sourcesPath, "utf8")) : {};
 
-async function resolveMet(sourcePage) {
+const MET = "https://collectionapi.metmuseum.org/public/collection/v1";
+async function resolveMet(sourcePage, w) {
   const id = sourcePage.match(/search\/(\d+)/)?.[1];
   if (!id) return null;
-  const res = await get(`https://collectionapi.metmuseum.org/public/collection/v1/objects/${id}`);
-  const j = await res.json();
-  if (!j.isPublicDomain) throw new Error(`Met object ${id} is not flagged public domain — skipping`);
-  if (!j.primaryImage) return null;
+  const want = w.image.matchTitle ? new RegExp(w.image.matchTitle, "i") : null;
+  const surname = w.artistEn.split(/\s+/).pop();
+  const ok = (j) => j.isPublicDomain && j.primaryImage && (!want || want.test(j.title ?? "")) && (j.artistDisplayName ?? "").includes(surname);
+  let j = await (await get(`${MET}/objects/${id}`)).json();
+  if (!ok(j)) {
+    console.warn(`  Met ${id} is "${j.title}" by ${j.artistDisplayName} — not ${w.titleEn}; searching the Met…`);
+    const q = w.image.matchTitle?.split("|")[0] ?? w.titleEn;
+    const { objectIDs } = await (await get(`${MET}/search?hasImages=true&q=${encodeURIComponent(q)}`)).json();
+    j = null;
+    for (const oid of (objectIDs ?? []).slice(0, 25)) {
+      const c = await (await get(`${MET}/objects/${oid}`)).json();
+      if (ok(c)) { j = c; break; }
+    }
+    if (!j) throw new Error(`no public-domain Met object matching /${w.image.matchTitle}/ by ${surname}`);
+    console.warn(`  → using Met ${j.objectID}: "${j.title}" — update sourcePage in works.ts`);
+  }
   return {
     url: j.primaryImage,
     meta: { source: "met", objectID: j.objectID, title: j.title, artist: j.artistDisplayName, date: j.objectDate, license: "CC0 (Met Open Access)", page: j.objectURL },
@@ -62,7 +75,8 @@ async function resolveCommons(fileUrl) {
   const info = page?.imageinfo?.[0];
   if (!info) throw new Error(`Commons file not found: File:${name}`);
   const em = info.extmetadata ?? {};
-  const strip = (v) => String(v?.value ?? "").replace(/<[^>]+>/g, "").trim();
+  // extmetadata carries Wikidata label dumps ("…title QS:P1476,…label QS:Lzh,…") — keep the readable head
+  const strip = (v) => String(v?.value ?? "").replace(/<[^>]+>/g, "").replace(/(title|label|date) QS:[\s\S]*$/, "").replace(/^[A-Z][a-z]+:\s+/, "").trim();
   return {
     url: info.thumburl || info.url,
     meta: {
@@ -81,7 +95,7 @@ for (const w of works) {
   const { fileUrl, sourcePage } = w.image;
   try {
     let hit = null;
-    if (/metmuseum\.org/.test(sourcePage)) hit = await resolveMet(sourcePage).catch((e) => (console.warn(`  Met API: ${e.message}`), null));
+    if (/metmuseum\.org/.test(sourcePage)) hit = await resolveMet(sourcePage, w).catch((e) => (console.warn(`  Met API: ${e.message}`), null));
     if (!hit && fileUrl && /Special:FilePath/.test(fileUrl) && !/TODO/.test(fileUrl)) hit = await resolveCommons(fileUrl);
     if (!hit && fileUrl && /^https?:/.test(fileUrl) && !/TODO/.test(fileUrl)) hit = { url: fileUrl, meta: { source: "direct" } };
     const url = hit?.url;

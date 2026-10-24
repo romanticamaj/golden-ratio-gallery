@@ -100,16 +100,5 @@
     "page": "https://commons.wikimedia.org/wiki/File:Michelangelo_-_Creation_of_Adam_(cropped).jpg",
     "downloaded": "https://upload.wikimedia.org/wikipedia/commons/5/5b/Michelangelo_-_Creation_of_Adam_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
     "expected": "The Creation of Adam — Michelangelo"
-  },
-  "seurat-parade-de-cirque": {
-    "source": "met",
-    "objectID": 437658,
-    "title": "Study for \"A Sunday on La Grande Jatte\"",
-    "artist": "Georges Seurat",
-    "date": "1884",
-    "license": "CC0 (Met Open Access)",
-    "page": "https://www.metmuseum.org/art/collection/search/437658",
-    "downloaded": "https://images.metmuseum.org/CRDImages/ep/original/DP259921.jpg",
-    "expected": "Circus Sideshow (Parade de cirque) — Georges Seurat"
   }
 }
