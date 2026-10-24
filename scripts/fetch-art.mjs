@@ -4,7 +4,7 @@
 // Safe to re-run: existing files are skipped. Offline / blocked → warnings only.
 //   npm run fetch:art            # fetch missing
 //   npm run fetch:art -- --force # re-download everything
-import { existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -22,7 +22,7 @@ try {
   process.exit(0);
 }
 
-const have = new Set(readdirSync(outDir).map((f) => f.replace(/\.[^.]+$/, "")));
+const have = new Set(readdirSync(outDir).filter((f) => !f.startsWith("_") && f !== "README.md").map((f) => f.replace(/\.[^.]+$/, "")));
 const ext = (type, url) =>
   /png/.test(type) ? "png" : /webp/.test(type) ? "webp" : /tiff?/.test(type) ? "tif" : /\.png($|\?)/i.test(url) ? "png" : "jpg";
 
@@ -32,13 +32,45 @@ async function get(url) {
   return res;
 }
 
+// What each downloaded file actually is (title / artist / size / license as the
+// source reports it) → art/originals/_sources.json, so a wrong object id or file
+// name shows up as a mismatched title instead of silently shipping the wrong picture.
+const sourcesPath = join(outDir, "_sources.json");
+const sources = existsSync(sourcesPath) ? JSON.parse(readFileSync(sourcesPath, "utf8")) : {};
+
 async function resolveMet(sourcePage) {
   const id = sourcePage.match(/search\/(\d+)/)?.[1];
   if (!id) return null;
   const res = await get(`https://collectionapi.metmuseum.org/public/collection/v1/objects/${id}`);
   const j = await res.json();
   if (!j.isPublicDomain) throw new Error(`Met object ${id} is not flagged public domain — skipping`);
-  return j.primaryImage || null;
+  if (!j.primaryImage) return null;
+  return {
+    url: j.primaryImage,
+    meta: { source: "met", objectID: j.objectID, title: j.title, artist: j.artistDisplayName, date: j.objectDate, license: "CC0 (Met Open Access)", page: j.objectURL },
+  };
+}
+
+async function resolveCommons(fileUrl) {
+  const name = decodeURIComponent(fileUrl.split("Special:FilePath/")[1] ?? "");
+  if (!name) return null;
+  const api =
+    "https://commons.wikimedia.org/w/api.php?action=query&format=json&prop=imageinfo&iiprop=url|size|extmetadata&iiurlwidth=2400&titles=" +
+    encodeURIComponent(`File:${name}`);
+  const j = await (await get(api)).json();
+  const page = Object.values(j.query?.pages ?? {})[0];
+  const info = page?.imageinfo?.[0];
+  if (!info) throw new Error(`Commons file not found: File:${name}`);
+  const em = info.extmetadata ?? {};
+  const strip = (v) => String(v?.value ?? "").replace(/<[^>]+>/g, "").trim();
+  return {
+    url: info.thumburl || info.url,
+    meta: {
+      source: "commons", file: name, width: info.width, height: info.height,
+      title: strip(em.ObjectName), artist: strip(em.Artist), date: strip(em.DateTimeOriginal),
+      license: strip(em.LicenseShortName), page: info.descriptionurl,
+    },
+  };
 }
 
 let ok = 0, skipped = 0, failed = 0;
@@ -48,18 +80,34 @@ for (const w of works) {
   if (have.has(w.id) && !force) { console.log(`[fetch:art] · ${w.id}: already present`); skipped++; continue; }
   const { fileUrl, sourcePage } = w.image;
   try {
-    let url = null;
-    if (/metmuseum\.org/.test(sourcePage)) url = await resolveMet(sourcePage).catch((e) => (console.warn(`  Met API: ${e.message}`), null));
-    if (!url && fileUrl && !/TODO/.test(fileUrl)) url = /Special:FilePath/.test(fileUrl) ? `${fileUrl}?width=2400` : fileUrl;
+    let hit = null;
+    if (/metmuseum\.org/.test(sourcePage)) hit = await resolveMet(sourcePage).catch((e) => (console.warn(`  Met API: ${e.message}`), null));
+    if (!hit && fileUrl && /Special:FilePath/.test(fileUrl) && !/TODO/.test(fileUrl)) hit = await resolveCommons(fileUrl);
+    if (!hit && fileUrl && /^https?:/.test(fileUrl) && !/TODO/.test(fileUrl)) hit = { url: fileUrl, meta: { source: "direct" } };
+    const url = hit?.url;
     if (!url) {
       console.warn(`[fetch:art] ⚠ ${w.id}: no direct file URL yet (${w.image.license.slice(0, 60)}…). Download it by hand from ${sourcePage} → art/originals/${w.id}.jpg`);
       failed++;
       continue;
     }
     const res = await get(url);
-    const buf = Buffer.from(await res.arrayBuffer());
-    const file = join(outDir, `${w.id}.${ext(res.headers.get("content-type") ?? "", url)}`);
+    let buf = Buffer.from(await res.arrayBuffer());
+    let type = res.headers.get("content-type") ?? "";
+    // Met primaryImage files can be 20+ MB: cap the committed original at 2400px.
+    try {
+      const sharp = (await import("sharp")).default;
+      const m = await sharp(buf).metadata();
+      if (Math.max(m.width ?? 0, m.height ?? 0) > 2400) {
+        buf = await sharp(buf).resize(2400, 2400, { fit: "inside" }).jpeg({ quality: 88 }).toBuffer();
+        type = "image/jpeg";
+      }
+    } catch { /* sharp missing → keep the original */ }
+    const file = join(outDir, `${w.id}.${ext(type, type === "image/jpeg" ? "x.jpg" : url)}`);
+    for (const f of readdirSync(outDir)) if (f.replace(/\.[^.]+$/, "") === w.id) rmSync(join(outDir, f));
     writeFileSync(file, buf);
+    sources[w.id] = { ...hit.meta, downloaded: url, expected: `${w.titleEn} — ${w.artistEn}` };
+    writeFileSync(sourcesPath, JSON.stringify(sources, null, 2) + "\n");
+    console.log(`  ↳ source says: ${hit.meta.title ?? "?"} / ${hit.meta.artist ?? "?"} (${hit.meta.width ?? "?"}×${hit.meta.height ?? "?"}, ${hit.meta.license ?? "?"})`);
     console.log(`[fetch:art] ✓ ${w.id} ← ${url} (${(buf.length / 1024).toFixed(0)} KB)`);
     ok++;
   } catch (e) {
