@@ -207,7 +207,10 @@ export function focalGroup(points: FocalPoint[], A: number): Group {
 
 export function buildGroups(overlays: Overlay[], focal: FocalPoint[], A: number): Group[] {
   const gs = overlays.map((o) => overlayGroup(o, A));
-  if (focal.length) gs.push(focalGroup(focal, A));
+  // A focal point sitting on a labelled point/circle overlay would draw the same label twice.
+  const marked = overlays.flatMap((o) => (o.type === "point" ? [{ x: o.x, y: o.y }] : o.type === "circle" ? [{ x: o.cx, y: o.cy }] : []));
+  const rest = focal.filter((f) => !marked.some((m) => Math.abs(m.x - f.x) < 0.02 && Math.abs(m.y - f.y) < 0.02));
+  if (rest.length) gs.push(focalGroup(rest, A));
   return gs;
 }
 
