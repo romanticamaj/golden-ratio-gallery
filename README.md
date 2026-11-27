@@ -24,7 +24,7 @@ Node ≥ 22.18 recommended (`.nvmrc`).
 
 ```bash
 npm ci
-npm run dev            # http://localhost:5173/  (first run builds image variants — ~1–3 min, cached after)
+npm run dev            # http://localhost:5173/  (first run builds AVIF/WebP image variants — a few minutes, cached after)
 npm test               # vitest: geometry + data validation
 npm run check          # svelte-check / TypeScript
 npm run build          # → dist/   (base "/" by default)

@@ -7,7 +7,7 @@ import { existsSync, mkdirSync } from "node:fs";
 const out = process.argv[2] ?? "docs/screenshots";
 const port = process.argv[3] ?? "4173";
 mkdirSync(out, { recursive: true });
-const exe = "/opt/pw-browsers/chromium-1194/chrome-linux/chrome";
+const exe = process.env.PW_CHROMIUM ?? "/opt/pw-browsers/chromium";
 const browser = await chromium.launch(existsSync(exe) ? { executablePath: exe } : {});
 const SHOTS = [
   { name: "landing", path: "/", wait: 5200 },

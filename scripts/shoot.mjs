@@ -3,7 +3,7 @@ import { chromium } from "@playwright/test";
 import { existsSync } from "node:fs";
 const [outDir, path, w = "1440", h = "900", wait = "3500", ...rest] = process.argv.slice(2);
 const opt = Object.fromEntries(rest.filter((a) => a.startsWith("--")).map((a) => a.slice(2).split("=")));
-const exe = "/opt/pw-browsers/chromium-1194/chrome-linux/chrome";
+const exe = process.env.PW_CHROMIUM ?? "/opt/pw-browsers/chromium";
 const browser = await chromium.launch(existsSync(exe) ? { executablePath: exe } : {});
 const mobile = Number(w) < 720;
 const ctx = await browser.newContext({ viewport: { width: Number(w), height: Number(h) }, deviceScaleFactor: mobile ? 2 : 1, hasTouch: mobile, isMobile: mobile, reducedMotion: opt.reduced ? "reduce" : "no-preference" });
