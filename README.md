@@ -3,7 +3,8 @@
 > 用動畫把 φ 疊上經典作品，一步一步拆解構圖——也誠實標出哪些只是「一種讀法」，哪些是迷思。
 > An animated, honest dissection of the golden ratio in art, music and nature — by [Gary Hsieh 謝冠宇](https://www.garyhsieh.com).
 
-Live at **https://www.garyhsieh.com/golden/** (built into the main site under `/golden/`).
+A standalone static site (Svelte 5 + Vite). Clone, `npm ci`, `npm run dev` — that's it.
+It builds for any base path (`GOLDEN_BASE`), so it can also be mounted under a sub-path such as `garyhsieh.com/golden/`.
 
 ## 這是什麼 What it is
 
@@ -19,9 +20,11 @@ Stack: Svelte 5 (runes) · Vite 8 · TypeScript 5.9 · GSAP 3.15 (ScrollTrigger,
 
 ## 開發 Development
 
+Node ≥ 22.18 recommended (`.nvmrc`).
+
 ```bash
 npm ci
-npm run dev            # http://localhost:5173/
+npm run dev            # http://localhost:5173/  (first run builds image variants — ~1–3 min, cached after)
 npm test               # vitest: geometry + data validation
 npm run check          # svelte-check / TypeScript
 npm run build          # → dist/   (base "/" by default)
@@ -35,7 +38,9 @@ Screenshots: `node scripts/serve-dist.mjs 4173` then `npm run shots` (writes `do
 
 ## 影像 Images: `npm run fetch:art`
 
-The gallery ships without image files and still works: each image work shows an aspect-correct *plate* (night-washi paper, ink title, credit line, "影像待取得 · Image pending") under the fully working overlays.
+The open-data originals are committed in `art/originals/` (with `_sources.json`: what each source reported — title, artist, real size, licence — so a wrong file is caught by its title). A work without a file still works: it shows an aspect-correct *plate* ("影像待取得 · Image pending") under the fully working overlays.
+
+The **Fetch open-data art** GitHub Action runs `fetch:art` on a GitHub runner and commits new originals back to the branch (on push to `src/data/works.ts` / `scripts/fetch-art.mjs`, or manually from the Actions tab).
 
 ```bash
 npm run fetch:art      # downloads open-data files into art/originals/<id>.<ext>
@@ -43,11 +48,11 @@ npm run build:images   # sharp → AVIF/WebP 480/960/1600/2400w + blur placehold
 git add art/originals  # originals are committed; generated variants are not
 ```
 
-`fetch:art` resolves Wikimedia Commons `Special:FilePath` URLs and The Met Open Access API; 故宮 NPM Open Data files (谿山行旅圖、早春圖、翠玉白菜) are downloaded by hand from <https://open.npm.gov.tw/>. Needs Node ≥ 22.18 (it reads `src/data/works.ts` directly).
+`fetch:art` resolves Wikimedia Commons files through the Commons API (and The Met Open Access API), checks each result against `image.matchTitle`, and falls back to a Commons search when no file is pinned. 翠玉白菜 still needs a file by hand from 故宮 Open Data <https://open.npm.gov.tw/>. Needs Node ≥ 22.18 (it reads `src/data/works.ts` directly).
 
 ## 校準 Edit / calibration mode
 
-Overlay coordinates were authored without seeing the images, so calibrate them by eye:
+All image overlays were calibrated against the real files (2026-10). To adjust one by eye:
 
 1. Open any work with `?edit=1`, e.g. `/golden/w/hokusai-great-wave?edit=1`.
 2. Drag a rectangle to move it; drag a corner to resize (φ-locked; hold **Shift** for free); **R** rotates the spiral's first square (0/90/180/270), **F** flips; arrows nudge 0.001 (Shift ×10). Drag line ends, circle radii, points and focal points; edit focal labels.

@@ -1,0 +1,59 @@
+name: Fetch open-data art
+
+# 黃金比例 Gallery 的畫作原檔（Wikimedia Commons／Met Open Access）由 GitHub runner 下載後
+# commit 回同一個分支：art/originals/<id>.<ext> ＋ _sources.json（來源實際回報的
+# 標題／作者／尺寸／授權，用來抓出檔名或 object id 指錯作品的情況）。
+# 用 GITHUB_TOKEN push 不會再觸發 workflow，所以不會循環。
+
+on:
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Re-download every image (--force)"
+        type: boolean
+        default: false
+  push:
+    paths:
+      - src/data/works.ts
+      - scripts/fetch-art.mjs
+      - .github/workflows/fetch-art.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fetch-art-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install (for sharp)
+        run: npm ci --include=dev --no-audit --no-fund
+
+      - name: Fetch art
+        run: npm run fetch:art -- ${{ inputs.force && '--force' || '' }}
+
+      - name: Commit downloaded originals
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add art/originals
+          if git diff --cached --quiet; then
+            echo "No new art."
+            exit 0
+          fi
+          git commit -m "chore: fetch open-data art originals"
+          git push
